@@ -1,0 +1,66 @@
+# Local toolchain: sbt launcher + coursier/ivy/npm caches (never commit)
+tools/
+
+# Local environment and secrets
+.env
+backend/.env
+
+# IDE / editor state
+.idea/
+.vscode/
+
+# Generated build output
+target/
+project/target/
+.bsp/
+node_modules/
+dist/
+
+# Logs
+*.log
+
+# Reference template unpacked from references/sample.zip (reproducible, not our code)
+references/sample_extracted/
+
+# Public-release exclusions; tracked history still needs separate rights review.
+.env.*
+!.env.example
+!**/.env.example
+*.dump
+*.backup
+*.bak
+*.sql.gz
+*.sql.zip
+pg-data/
+postgres-data/
+__pycache__/
+*.py[cod]
+*.tsbuildinfo
+submission/
+references/
+scala-react-functional-course.zip
+.agents/
+.codex/
+.aws/
+Threadkeeper_Master_Context.txt
+# Local historical reports are not approved public evidence.
+docs/STAGE*_REPORT.md
+
+# Local evidence and separate demo: retain without publishing
+.verification/
+**/.verification/
+dist-demo/
+frontend/demo.html
+frontend/vite.demo.config.ts
+frontend/src/demo/
+frontend/tests/static-demo.test.mjs
+docs/STATIC_DEMO.md
+docs/D3_COMPLETION.md
+docs/PREPARATION_STATUS.md
+*.key
+*.pem
+*.p12
+*.age
+
+# Publish placeholder-only authentication configuration.
+!backend/.env.auth.example

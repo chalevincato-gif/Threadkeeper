@@ -1,0 +1,11 @@
+[Unit]
+Description=Expire Threadkeeper authentication infrastructure rows
+[Service]
+Type=oneshot
+User=threadkeeper-ops
+Environment=PGSERVICEFILE=/etc/threadkeeper/pg_service.conf
+ExecStart=/usr/bin/psql service=threadkeeper-maintenance -X -v ON_ERROR_STOP=1 -f /opt/threadkeeper/current/ops/cleanup.sql
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

@@ -1,0 +1,94 @@
+name: Quality checks
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: tk_d2_admin
+          POSTGRES_DB: threadkeeper_public_d2_test
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 127.0.0.1:55439:5432
+        options: >-
+          --health-cmd "pg_isready -U tk_d2_admin -d threadkeeper_public_d2_test"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: '55439'
+      DB_NAME: threadkeeper_public_d2_test
+      DB_USER: tk_d2_runtime
+      DB_PASSWORD: ''
+      DB_SSL_MODE: disable
+      D2_DISPOSABLE_TEST: pg-d2-20261119
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: sbt/setup-sbt@v1
+      - name: Compile and execute existing pure checks
+        run: |
+          sbt -J-Xss8m -batch compile 'Test / compile' \
+            'Test / runMain CourseCodecCheck' \
+            'Test / runMain services.schedule.ScheduleEngineCheck' \
+            'Test / runMain services.schedule.ScheduleExceptionCheck' \
+            'Test / runMain services.planning.PlanningRulesCheck' \
+            'Test / runMain services.planning.PlanningHorizonCheck' \
+            'Test / runMain services.academics.WorkloadForecastCheck' \
+            'Test / runMain services.academics.RescueRulesCheck' \
+            'Test / runMain services.insights.FocusTimeCheck' \
+            'Test / runMain services.insights.StudyIntelligenceCheck' \
+            'Test / runMain services.rewards.RewardRulesCheck'
+      - name: Create empty disposable migration databases
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: '55439'
+          PGUSER: tk_d2_admin
+        run: |
+          createdb threadkeeper_public_d2_migrationcheck
+          createdb threadkeeper_public_d2_legacycheck
+      - name: Explicit authentication, ownership and hardening checks
+        run: |
+          sbt -J-Xss8m -batch \
+            'Test / runMain services.system.auth.AuthSecurityCheck' \
+            'Test / runMain services.system.ownership.D2BootstrapCheck' \
+            'Test / runMain services.system.ownership.D2MigrationCheck' \
+            'Test / runMain services.system.ownership.D2IsolationCheck' \
+            'Test / runMain services.system.production.D3HardeningCheck' \
+            'Test / runMain services.system.production.D3QuotaRestartCheck' \
+            'Test / runMain services.system.production.D3AuthIntegrationCheck'

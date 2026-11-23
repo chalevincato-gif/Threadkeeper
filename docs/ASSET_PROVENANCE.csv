@@ -1,0 +1,16 @@
+path,sha256,rights_status
+frontend/public/favicon.svg,01e50d0baf5fbb25a3202ec4b33a65672e9733e70cd3df3ac32ebbba551a46d2,UNCONFIRMED: author/source/license evidence required
+frontend/public/folded-note-v2.svg,b5a69807bd20086c80748df2b5f60200af50673b21f1a4f1b4b1f3001674c885,UNCONFIRMED: author/source/license evidence required
+frontend/public/icons.svg,b45fa506195cfcdef406ba9f0c77b36ddc1a7c224040926ec70abc2fdea7b93a,UNCONFIRMED: author/source/license evidence required
+frontend/public/legacy-favicon.svg,61bc9a161de58248288e6905425d7180f0624c2865007b97d763fdac12043a66,UNCONFIRMED: author/source/license evidence required
+frontend/src/pages/Cozy/assets/botanical-v3-1280.webp,1376e99ed072cded754e9d68c7b2a81bd9d9794be0e98aa26898ce01ca02ea20,UNCONFIRMED: author/source/license evidence required
+frontend/src/pages/Cozy/assets/botanical-v3-640.webp,92f362d7094faf367e0c36dfcc861c059b31d1a8843b64273b08e4bdb1079b0a,UNCONFIRMED: author/source/license evidence required
+frontend/src/pages/Cozy/assets/cabin-v3-1280.webp,b4a3e91ebbb3e5b5faa38926599acd8ebf131edeeea672859aa57fd23e467002,UNCONFIRMED: author/source/license evidence required
+frontend/src/pages/Cozy/assets/cabin-v3-640.webp,8bfbf6bb07173f0298368aafdba1004aab9cc04ad249ac54355bbaacea53e444,UNCONFIRMED: author/source/license evidence required
+frontend/src/pages/Cozy/assets/moon-hills.svg,11d065a39b0301b6a137c9cdf08b339477666f6ac516df2d184e16db5fa904f3,UNCONFIRMED: author/source/license evidence required
+frontend/src/pages/Cozy/assets/quiet-room.svg,d4a028ae734e3753d00a09b7aea4721ae52870f54e92ede611dadc797dfdd963,UNCONFIRMED: author/source/license evidence required
+frontend/src/pages/Cozy/assets/rainy-window.svg,7c7bdc294ff45c7ec07f7188f3b2c24d2c69a99e3ee90131adea02b72ca2a8c1,UNCONFIRMED: author/source/license evidence required
+frontend/src/pages/Cozy/assets/sleepy-cat.svg,21ebba0cffecf6e6999005858038e1d69d011769df254c39dbe847d74afb6135,UNCONFIRMED: author/source/license evidence required
+frontend/src/pages/Cozy/assets/studio-v3-1280.webp,beb40898c28cc01d620100fbd4a59dcafb0ab41947e042cb40f170881db93dfb,UNCONFIRMED: author/source/license evidence required
+frontend/src/pages/Cozy/assets/studio-v3-640.webp,d8ac0d240299dc4a7dfbda2d25afdaf042a14b117c023649cd86bf0b4aa88dec,UNCONFIRMED: author/source/license evidence required
+frontend/src/pages/Cozy/assets/warm-tea.svg,ab3bbcf2efd2c40c2919da31f2685a4172510a6286b644a69c262858a388899b,UNCONFIRMED: author/source/license evidence required

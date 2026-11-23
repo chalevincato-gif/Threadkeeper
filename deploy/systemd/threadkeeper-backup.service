@@ -1,0 +1,14 @@
+[Unit]
+Description=Encrypted Threadkeeper public-product database backup
+After=network-online.target
+[Service]
+Type=oneshot
+User=threadkeeper-ops
+EnvironmentFile=/etc/threadkeeper/backup.env
+ExecStart=/opt/threadkeeper/current/ops/backup.sh
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=/var/backups/threadkeeper

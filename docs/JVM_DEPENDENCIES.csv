@@ -1,0 +1,12 @@
+group,artifact,version,review_status
+org.typelevel,cats-effect,3.6.3,PENDING exact POM license and NOTICE verification
+org.http4s,http4s-dsl,0.23.38,PENDING exact POM license and NOTICE verification
+org.http4s,http4s-ember-server,0.23.38,PENDING exact POM license and NOTICE verification
+org.http4s,http4s-circe,0.23.38,PENDING exact POM license and NOTICE verification
+io.circe,circe-generic,0.14.9,PENDING exact POM license and NOTICE verification
+io.circe,circe-parser,0.14.9,PENDING exact POM license and NOTICE verification
+com.nimbusds,nimbus-jose-jwt,10.6,PENDING exact POM license and NOTICE verification
+com.zaxxer,HikariCP,5.1.0,PENDING exact POM license and NOTICE verification
+org.postgresql,postgresql,42.7.4,PENDING exact POM license and NOTICE verification
+org.typelevel,log4cats-slf4j,2.7.0,PENDING exact POM license and NOTICE verification
+org.slf4j,slf4j-simple,2.0.13,PENDING exact POM license and NOTICE verification

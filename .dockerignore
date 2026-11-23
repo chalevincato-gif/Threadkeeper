@@ -1,0 +1,10 @@
+# No Docker deployment is approved. Allowlist source if containerization resumes.
+**
+!backend/
+!backend/build.sbt
+!backend/project/
+!backend/project/build.properties
+!backend/src/
+!backend/src/**
+backend/**/.env*
+backend/**/target/

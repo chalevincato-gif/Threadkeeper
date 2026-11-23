@@ -1,0 +1,141 @@
+@import "tailwindcss";
+@import "./system/preferences/themes.css";
+
+@theme inline {
+  --color-canvas: var(--tk-canvas);
+  --color-surface: var(--tk-surface);
+  --color-muted: var(--tk-muted);
+  --color-line: var(--tk-line);
+  --color-ink: var(--tk-ink);
+  --color-soft: var(--tk-soft);
+  --color-clay: var(--tk-clay);
+  --color-clay-soft: var(--tk-clay-soft);
+  --color-on-accent: var(--tk-on-accent);
+  --color-sage: var(--tk-sage);
+  --color-sage-soft: var(--tk-sage-soft);
+  --color-honey: var(--tk-honey);
+  --color-honey-soft: var(--tk-honey-soft);
+  --color-danger: var(--tk-danger);
+  --color-danger-soft: var(--tk-danger-soft);
+  --color-info: var(--tk-info);
+  --color-info-soft: var(--tk-info-soft);
+  --font-display: var(--tk-font-display);
+}
+
+@layer base {
+  :focus-visible { @apply outline-2 outline-offset-2 outline-clay; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+  body {
+    @apply bg-canvas text-ink antialiased bg-fixed [font-feature-settings:'kern'_1];
+
+  }
+
+  ::selection {
+    @apply bg-clay-soft;
+  }
+
+  button, summary { @apply cursor-pointer; }
+  button:disabled { @apply cursor-not-allowed; }
+  h1, h2, h3 { @apply tracking-tight; }
+
+  input,
+  textarea,
+  select {
+    @apply bg-surface text-ink;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-soft/70;
+  }
+}
+
+/* Room motion: rain, steam, dust, lamp twinkle, bubble float. */
+@keyframes cozy-rain-fall {
+  0% { stroke-dashoffset: 0; opacity: 0.25; }
+  35% { opacity: 0.85; }
+  100% { stroke-dashoffset: -60; opacity: 0.3; }
+}
+
+@keyframes cozy-steam-rise {
+  0% { opacity: 0; transform: translateY(4px) scale(0.9); }
+  35% { opacity: 0.55; }
+  100% { opacity: 0; transform: translateY(-20px) scale(1.15); }
+}
+
+@keyframes cozy-dust-drift {
+  0% { opacity: 0.15; transform: translate3d(0, 0, 0); }
+  50% { opacity: 0.6; }
+  100% { opacity: 0.1; transform: translate3d(18px, -26px, 0); }
+}
+
+@keyframes cozy-twinkle {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.95; }
+}
+
+@keyframes cozy-bubble-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes cozy-bubble-pop {
+  0% { transform: scale(1); opacity: 1; }
+  45% { transform: scale(1.35); opacity: 0.9; }
+  100% { transform: scale(0.35); opacity: 0; }
+}
+
+@keyframes cozy-pop-in {
+  0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes cozy-companion-hop {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  30% { transform: translateY(-6px) rotate(-4deg); }
+  65% { transform: translateY(-3px) rotate(3deg); }
+}
+
+.cozy-rain-line {
+  animation: cozy-rain-fall 2.4s linear infinite;
+}
+
+.cozy-steam {
+  animation: cozy-steam-rise 3.4s ease-in-out infinite;
+}
+
+.cozy-dust {
+  animation: cozy-dust-drift 5.2s ease-in-out infinite;
+}
+
+.cozy-twinkle {
+  animation: cozy-twinkle 2.8s ease-in-out infinite;
+}
+
+.cozy-float {
+  animation: cozy-bubble-float 3.6s ease-in-out infinite;
+}
+
+.cozy-pop {
+  animation: cozy-pop-in 0.35s ease-out both;
+}
+
+.cozy-popped {
+  animation: cozy-bubble-pop 0.35s ease-out forwards;
+  pointer-events: none;
+}
+
+.cozy-hop {
+  animation: cozy-companion-hop 0.8s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cozy-shell *,
+  .cozy-shell *::before,
+  .cozy-shell *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
+}

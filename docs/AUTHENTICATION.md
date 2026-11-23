@@ -1,0 +1,20 @@
+# Authentication (D1, with D2 ownership integration)
+
+The original D1 authentication checks are retained, with provider-authentication-time checks added for D2 exports. See [Ownership](OWNERSHIP.md) for the schema-11 migration, role separation and real disposable-PostgreSQL integration harness. Real provider/browser interoperability remains unverified.
+
+The original React application and all domain pages remain. Scala owns Authorization Code + S256 PKCE, OIDC validation and opaque PostgreSQL-backed sessions. Auth0 is the initial supported provider profile (issuer-root `/authorize`, `/oauth/token`, `/.well-known/jwks.json`; RS256; confidential Regular Web Application with client-secret-post). No provider account has been created or contacted during verification.
+
+Configuration is documented in `backend/.env.auth.example`. Use an entirely new `threadkeeper_public_*` database and dedicated credentials. `DATABASE_PURPOSE=new-public-product` is mandatory. Do not rename or reuse Personal. The explicit `services.system.auth.ApplyAuthMigration` IOApp refuses a populated public schema and creates only `tk_auth` tables. Never run it against an existing Personal database. Normal startup verifies auth schema v1 and performs no DDL. Current startup verifies authenticated ownership and hardening schemas.
+
+Serve React and `/auth/*`, `/api/*` on the same HTTPS origin. The backend continues to bind only to 127.0.0.1. Register exactly `APP_ORIGIN/auth/callback` at the provider. For local manual use, supply a trusted local HTTPS reverse proxy; Secure cookies are never relaxed. Do not enable CORS or log query strings, Cookie, Set-Cookie, Authorization, token responses or bodies at the reverse proxy. Scala request logging is removed so callback authorization codes cannot enter URL logs.
+
+`GET /auth/login` creates a ten-minute, single-use state record bound to a Secure HttpOnly host-only browser cookie. Only state/browser/nonce hashes are stored; the short-lived PKCE verifier remains server-side. `GET /auth/callback` consumes it atomically, exchanges the code without redirects, verifies the RS256 signature using only configured-issuer JWKS, issuer, client-ID audience, azp, nonce, exp, iat and nbf. Provider tokens are discarded after validation; no refresh/access token reaches the browser or session table. Identity is keyed by `(issuer, subject)`, never email.
+
+Login rotates the browser's previous session in one database transaction. The cookie is a 256-bit random opaque value; PostgreSQL stores only its domain-separated SHA-256 hash. Sessions enforce a 30-minute idle and 12-hour absolute expiry by default. Status checks refresh idle time. Expired sessions cannot be revived. Logout requires exact Origin and CSRF validation, deletes the server record and clears the cookie. It logs out of Threadkeeper, not the provider's SSO session. A later explicit sign-in may use that SSO session.
+
+`GET /auth/session` returns authenticated status, internal user ID and a session-bound CSRF token with no-store headers. `POST /auth/logout` and all application API dispatch require the exact configured Origin plus `X-CSRF-Token`. Cookies have Secure, HttpOnly, SameSite=Lax, Path=/, no Domain and __Host- names. Login callback relies on state/browser binding rather than Origin, which is normally absent on a provider redirect. Cross-origin form login cannot complete without that browser binding.
+
+**D2 replaces the original blanket D1 gate with trusted UserContext and ownership isolation.** The dispatcher authenticates before decoding bodies or opening domain transactions. Anonymous requests return 401. Schema-11 owner-filtered views, composite ownership constraints and forced RLS protect the existing API implementations and pages. Startup rejects migration/owner/bypass roles. Exports need a server-issued transaction permit after recent-authentication and persistent rate-limit checks. Do not expose this backend publicly pending D3.
+
+
+Current hardening includes persistent quotas and operational controls. Browser/provider and Linux runtime acceptance remain outstanding; see DEPLOYMENT.md.

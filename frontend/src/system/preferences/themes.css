@@ -1,0 +1,55 @@
+/* The single application palette. Scene colors belong to the cabin illustration, not UI overrides. */
+:root, [data-theme="sage-study"] {
+  --tk-photo-shade:#211a16; --tk-photo-ink:#fff8eb;
+  color-scheme: light;
+  --tk-canvas:#f5f5ee; --tk-surface:#fffef9; --tk-muted:#e9eddf; --tk-line:#d5ddcd;
+  --tk-ink:#2d3830; --tk-soft:#5c695f; --tk-clay:#496b50; --tk-clay-soft:#e1eadb; --tk-on-accent:#ffffff;
+  --tk-sage:#4d7056; --tk-sage-soft:#e3ecdf; --tk-honey:#846221; --tk-honey-soft:#f3ebd6;
+  --tk-info:#476b80; --tk-info-soft:#e4edf0; --tk-danger:#a03f36; --tk-danger-soft:#f6e5e0;
+  --tk-paper:#fffaf0; --tk-paper-line:#7a8165; --tk-paper-ink:#354334;
+  --tk-font-display:"Iowan Old Style","Noto Serif SC","Songti SC",Georgia,serif;
+  --tk-shadow:0 3px 16px color-mix(in srgb,var(--tk-ink) 5%,transparent);
+  --tk-scene-wall:#c9c5a9; --tk-scene-wood:#a38a68; --tk-scene-deep:#665741;
+  --tk-scene-shadow:#3b4137; --tk-scene-window:#8da2a0; --tk-scene-light:#f1d59a;
+  --tk-scene-chair:#829174; --tk-scene-paper:#f7efdb; --tk-scene-rose:#bd9380;
+}
+[data-theme="cozy-dark"] {
+  color-scheme:dark;
+  --tk-canvas:#241e1a; --tk-surface:#302822; --tk-muted:#3a3028; --tk-line:#5e4d3f;
+  --tk-ink:#f5ead9; --tk-soft:#c5b5a0; --tk-clay:#e0a083; --tk-clay-soft:#49362c; --tk-on-accent:#291d17;
+  --tk-sage:#adc1a0; --tk-sage-soft:#333e31; --tk-honey:#e3bd79; --tk-honey-soft:#46391f;
+  --tk-info:#adc6d0; --tk-info-soft:#303e45; --tk-danger:#f0aa99; --tk-danger-soft:#51312c;
+  --tk-paper:#ebdbc0; --tk-paper-line:#b58d69; --tk-paper-ink:#46372a;
+  --tk-scene-wall:#4a362a; --tk-scene-wood:#855b3f; --tk-scene-deep:#493426;
+  --tk-scene-shadow:#211a17; --tk-scene-window:#536c74; --tk-scene-light:#e5b568;
+  --tk-scene-chair:#a46f51; --tk-scene-paper:#ead9bb; --tk-scene-rose:#ba8676;
+}
+[data-theme="clear-system"] {
+  color-scheme:light;
+  --tk-canvas:#eef2f5; --tk-surface:#fcfdff; --tk-muted:#e5ecf1; --tk-line:#ced9e2;
+  --tk-ink:#263b4b; --tk-soft:#546b7b; --tk-clay:#36647f; --tk-clay-soft:#e1edf5; --tk-on-accent:#ffffff;
+  --tk-sage:#426e69; --tk-sage-soft:#dfedeb; --tk-honey:#886423; --tk-honey-soft:#f3ecd9;
+  --tk-info:#3e6c94; --tk-info-soft:#e2edf8; --tk-danger:#a13e49; --tk-danger-soft:#f5e5e9;
+  --tk-paper:#f4f9fc; --tk-paper-line:#7b98ab; --tk-paper-ink:#2e4e65;
+  --tk-font-display:Inter,"Segoe UI","Noto Sans SC",sans-serif;
+  --tk-scene-wall:#ced8da; --tk-scene-wood:#a8aaa0; --tk-scene-deep:#6c7b7e;
+  --tk-scene-shadow:#344b5a; --tk-scene-window:#91aebc; --tk-scene-light:#ecdaa8;
+  --tk-scene-chair:#8ba4ad; --tk-scene-paper:#f2f3e8; --tk-scene-rose:#b5a4a2;
+}
+
+/* Very low-contrast grain stays behind readable, opaque content. */
+body { background-image:repeating-linear-gradient(0deg,color-mix(in srgb,var(--tk-ink) 1.2%,transparent) 0 1px,transparent 1px 5px); }
+[data-theme="clear-system"] body { background-image:radial-gradient(ellipse at top right,var(--tk-info-soft),transparent 65%); }
+[data-theme="clear-system"] .app-sidebar { background:color-mix(in srgb,var(--tk-surface) 88%,transparent); backdrop-filter:blur(12px); }
+[data-theme="clear-system"] .bg-surface { background-color:color-mix(in srgb,var(--tk-surface) 94%,transparent); }
+
+.cozy-shell { color:var(--tk-ink); background:var(--tk-canvas); }
+.cozy-panel { border:1px solid var(--tk-line); background:var(--tk-surface); box-shadow:var(--tk-shadow); }
+.cozy-paper { color:var(--tk-ink); background:var(--tk-surface); box-shadow:var(--tk-shadow); }
+.cozy-serif { font-family:var(--tk-font-display); }
+.cozy-hand { font-family:inherit; }
+.cozy-pill { @apply inline-flex min-h-10 items-center justify-center rounded-lg border px-3 py-2 text-xs transition-colors; border-color:var(--tk-line); color:var(--tk-soft); }
+.cozy-pill:hover { background:var(--tk-muted); }
+.cozy-pill-active { border-color:var(--tk-clay); background:var(--tk-clay); color:var(--tk-on-accent); }
+.cozy-focus:focus-visible { outline:2px solid var(--tk-clay); outline-offset:3px; }
+.home-greeting-shade{background:linear-gradient(90deg,var(--tk-surface) 38%,color-mix(in srgb,var(--tk-surface) 90%,transparent) 53%,transparent 85%)}

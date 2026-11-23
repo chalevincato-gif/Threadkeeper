@@ -1,0 +1,20 @@
+import type { FocusReviewResponse } from '@/objects/insights/apiTypes/FocusReviewResponse'
+import type { CommitmentRecord } from '@/objects/commitments/CommitmentRecord'
+import { useI18n } from '@/system/i18n/useI18n'
+import { estimatePairs, workload } from '../functions/reviewCharts'
+
+export function ReviewCharts({data,tasks}:{data:FocusReviewResponse;tasks:CommitmentRecord[]|null}) {
+  const {language}=useI18n(), zh=language==='zh'
+  const max=Math.max(...data.days.map(d=>d.focusMinutes),30)
+  const loads=tasks?workload(tasks):[]
+  const total=loads.reduce((sum,row)=>sum+row.minutes,0)
+  const pairs=estimatePairs(data)
+  const pairMax=Math.max(...pairs.flatMap(p=>[p.estimatedMinutes!,p.actualMinutes]),1)
+  return <><div className="grid gap-6 lg:grid-cols-2">
+    <section className="rounded-2xl bg-surface p-5 sm:p-6"><h2 className="text-lg font-semibold">{zh?'每天的学习时间':'A little focus, day by day'}</h2><p className="mt-1 text-xs text-soft">{zh?'已记录的学习时间（分钟）':'Recorded study time · minutes'}</p>
+      <div role="img" aria-label={data.days.map(d=>`${d.date}: ${d.focusMinutes.toFixed(1)} ${zh?'分钟':'minutes'}`).join('; ')} className="mt-6 flex h-48 items-end gap-2 sm:gap-4">{data.days.map(d=><div key={d.date} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"><span className="text-[10px] text-soft">{Math.round(d.focusMinutes)}</span><div className="w-full max-w-10 rounded-t-lg bg-sage/80" style={{height:`${d.focusMinutes/max*140}px`,minHeight:2}}/><span className="text-[10px] text-soft">{new Intl.DateTimeFormat(zh?'zh-CN':'en-GB',{weekday:'short',timeZone:'UTC'}).format(new Date(`${d.date}T12:00:00Z`))}</span></div>)}</div>
+      {data.totalMinutes===0 && <p className="mt-4 text-xs text-soft">{zh?'开始第一次学习后，这里会显示你的记录。':'Your first study session will show up here.'}</p>}
+    </section>
+    <section className="rounded-2xl bg-surface p-5 sm:p-6"><h2 className="text-lg font-semibold">{zh?'接下来的工作量':'What’s on your plate'}</h2><p className="mt-1 text-xs text-soft">{zh?'未完成任务的预计用时，按领域分组':'Estimated time for unfinished tasks, by area'}</p><div className="mt-6 space-y-4">{loads.slice(0,6).map((row,i)=><div key={row.label}><div className="mb-1.5 flex justify-between gap-3 text-sm"><span>{row.label||(zh?'其他':'Other')}</span><span className="text-soft">{row.minutes} {zh?'分钟':'min'}</span></div><div className="h-2 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full ${['bg-clay','bg-info','bg-sage','bg-honey'][i%4]}`} style={{width:`${row.minutes/Math.max(total,1)*100}%`}}/></div></div>)}{!loads.length && <p className="text-sm text-soft">{zh?'为任务填写预计用时后，即可查看工作量。':'Add task estimates to see your workload.'}</p>}</div></section>
+  </div><section className="rounded-2xl bg-surface p-5 sm:p-6"><h2 className="text-lg font-semibold">{zh?'预计与实际':'How your estimates compare'}</h2><p className="mt-1 text-xs text-soft">{zh?'本周涉及的已完成任务：累计专注记录与当前预计用时。专注记录不等于任务总用时。':'Completed tasks studied this week · lifetime recorded focus versus current estimates. Focus is not total task duration.'}</p><div className="mt-4 flex gap-4 text-xs text-soft"><span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-info"/>{zh?'预计用时':'Estimated time'}</span><span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-sage"/>{zh?'记录专注':'Recorded focus'}</span></div><div className="mt-5 space-y-5">{pairs.map((p,i)=><div key={`${p.title}-${i}`}><p className="mb-2 text-sm font-medium">{p.title}</p><div className="space-y-1"><div className="flex items-center gap-2"><div className="h-2 rounded bg-info" style={{width:`${p.estimatedMinutes!/pairMax*75}%`}}/><span className="text-xs text-soft">{p.estimatedMinutes}m</span></div><div className="flex items-center gap-2"><div className="h-2 rounded bg-sage" style={{width:`${p.actualMinutes/pairMax*75}%`}}/><span className="text-xs text-soft">{Math.round(p.actualMinutes)}m</span></div></div></div>)}{pairs.length===0 && <p className="text-sm text-soft">{zh?'完成一个有预计用时的任务并记录学习时间后，就能看到对比。':'Complete an estimated task with recorded study time to see a comparison.'}</p>}</div></section></>
+}

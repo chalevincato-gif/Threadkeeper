@@ -1,0 +1,37 @@
+[Unit]
+Description=Threadkeeper application backend
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=120
+StartLimitBurst=3
+[Service]
+Type=simple
+User=threadkeeper
+Group=threadkeeper
+EnvironmentFile=/etc/threadkeeper/backend.env
+WorkingDirectory=/opt/threadkeeper/current/backend
+RuntimeDirectory=threadkeeper
+ExecStart=/usr/bin/java -Xms128m -Xmx512m -Djava.io.tmpdir=/run/threadkeeper -cp /opt/threadkeeper/current/backend/lib/* Main
+Restart=on-failure
+RestartSec=10
+TimeoutStopSec=45
+KillSignal=SIGTERM
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+LockPersonality=true
+MemoryMax=1G
+TasksMax=256
+LimitNOFILE=4096
+UMask=0077
+StandardOutput=journal
+StandardError=journal
+[Install]
+WantedBy=multi-user.target

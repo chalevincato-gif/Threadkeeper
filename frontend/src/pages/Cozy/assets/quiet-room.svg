@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="400" viewBox="0 0 700 400" fill="none">
+<rect width="700" height="400" rx="28" fill="#eee2ce"/>
+<path d="M0 302h700v98H0z" fill="#dbc8ab"/>
+<path d="M0 302h700" stroke="#b7a38b" stroke-width="3"/>
+<rect x="70" y="35" width="230" height="207" rx="74" fill="#b49b7e"/>
+<rect x="82" y="47" width="206" height="183" rx="64" fill="#9cb2bd"/>
+<path d="M185 48v182M84 140h202" stroke="#f8eddb" stroke-width="8"/>
+<path d="m112 80-5 13m33 17-5 13m77-52-5 13m48 21-5 13m-128 52-5 13m75 17-5 13m54-48-5 13" stroke="#e3eced" stroke-width="3" stroke-linecap="round"/>
+<path d="M56 39q39 81-1 179h38q33-98 0-179Zm260 0q-39 81 1 179h-38q-33-98 0-179Z" fill="#c29478"/>
+<ellipse cx="383" cy="353" rx="168" ry="28" fill="#c4ad8a"/>
+<path d="M320 188c0-59 144-59 144 0v105H320Z" fill="#8b9b7c"/>
+<path d="M299 245c-24-35-48-2-39 24l24 60h194l26-60c12-33-23-54-42-24Z" fill="#9aa989"/>
+<rect x="299" y="274" width="164" height="45" rx="20" fill="#b3bd9d"/>
+<path d="m306 326-8 34m159-34 8 34" stroke="#8c7057" stroke-width="9" stroke-linecap="round"/>
+<rect x="340" y="191" width="89" height="75" rx="16" transform="rotate(9 340 191)" fill="#e6c192"/>
+<path d="m350 204 52 8m-53 6 52 8m-53 6 52 8m-53 6 52 8" stroke="#c99b65" stroke-width="2"/>
+<path d="M570 123v202m-25 6h50" stroke="#9b7d59" stroke-width="7" stroke-linecap="round"/>
+<path d="m530 120 15-57h50l15 57Z" fill="#efd396"/><ellipse cx="570" cy="122" rx="41" ry="6" fill="#e6bd70"/>
+<path d="M124 294v-65m0 39c-51-2-47-40-32-42 28-4 32 42 32 42Zm2-20c49-2 47-37 31-39-26-3-31 39-31 39Z" fill="#879e7a" stroke="#708968" stroke-width="3"/>
+<path d="m98 279 8 52h38l8-52Z" fill="#bb8262"/>
+<path d="M525 309h94m-85 2-8 51m84-51 8 51" stroke="#98785b" stroke-width="7" stroke-linecap="round"/>
+<path d="M547 289h28v13h-28Z" fill="#f5ead3"/><path d="M575 291c16-7 16 14 0 9" stroke="#f5ead3" stroke-width="4"/>
+<path d="M558 280c-8-10 8-12 0-21" stroke="#fcf4e5" stroke-width="3" stroke-linecap="round"/>
+<path d="m509 343 52 2-3 14-53-2Z" fill="#c59173"/><path d="m507 347 50 2" stroke="#f2dfbc" stroke-width="3"/>
+<path d="M405 66h61v47h-61Z" fill="#f3e9d5" stroke="#b1987a" stroke-width="4"/>
+<path d="M419 103 435 78l17 25" fill="#a9b294"/><circle cx="451" cy="79" r="5" fill="#d7b57d"/>
+</svg>
