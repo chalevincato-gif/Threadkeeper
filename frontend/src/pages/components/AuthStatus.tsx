@@ -5,7 +5,7 @@ export function AuthStatus(){
  const {language}=useI18n(),zh=language==='zh'
  const [state,setState]=useState<'loading'|'anonymous'|'signed-in'|'error'>('loading')
  const [busy,setBusy]=useState(false)
- useEffect(()=>{let active=true;void loadSession().then(s=>{if(active)setState(s?'signed-in':'anonymous')},()=>{if(active)setState('error')});return()=>{active=false}},[])
+ useEffect(()=>{let active=true;void loadSession({reuseRecent:true}).then(s=>{if(active)setState(s?'signed-in':'anonymous')},()=>{if(active)setState('error')});return()=>{active=false}},[])
  const leave=async(all=false)=>{setBusy(true);try{if(all)await revokeAll();else await logout();window.location.assign('/')}catch{setState('error');setBusy(false)}}
  return <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface px-4 py-3 text-sm">
   <p>{zh?'Threadkeeper 账户 · 你的计划仅对你可见。':'Threadkeeper account · Your plans are private to you.'}</p>

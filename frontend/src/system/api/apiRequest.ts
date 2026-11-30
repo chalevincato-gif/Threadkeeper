@@ -29,9 +29,10 @@ export class APIError extends Error {
 export async function apiRequest<Response>(path: string, body: unknown): Promise<Response> {
   if(!/^\/api\/[a-z0-9]+$/i.test(path))throw new APIError('FORBIDDEN',403)
   const expected=accountId()
-  const session=await loadSession()
+  const session=await loadSession({reuseRecent:true})
   if(!session || expected!==null&&expected!==session.userId)throw new APIError('UNAUTHORIZED',401)
   const controller = new AbortController()
+  const scope = accountSignal()
   const timer = window.setTimeout(() => controller.abort(),20000)
   return fetch(path, {
     method: 'POST',
@@ -42,11 +43,11 @@ export async function apiRequest<Response>(path: string, body: unknown): Promise
       'X-CSRF-Token':session.csrfToken,
     },
     body: JSON.stringify(body),
-    signal: AbortSignal.any([controller.signal,accountSignal()]),
+    signal: AbortSignal.any([controller.signal,scope]),
   }).catch(() => { throw new APIError(controller.signal.aborted ? 'TIMEOUT' : 'NETWORK_ERROR') }).then(async response => {
 
   if (!response.ok) {
-    if(response.status===401){invalidateSession();throw new APIError('UNAUTHORIZED',401)}
+    if(response.status===401){if(!scope.aborted)invalidateSession();throw new APIError('UNAUTHORIZED',401)}
     const errorBody = await readErrorBody(response,controller.signal)
     throw new APIError(errorBody.code ?? (response.status === 400 ? 'VALIDATION_ERROR' : response.status === 404 ? 'NOT_FOUND' : response.status === 409 ? 'CONFLICT' : 'INTERNAL_ERROR'),response.status)
   }
@@ -56,7 +57,7 @@ export async function apiRequest<Response>(path: string, body: unknown): Promise
   }
 
   const payload: unknown = await response.json().catch(() => { throw new APIError(controller.signal.aborted ? 'TIMEOUT' : 'MALFORMED_RESPONSE',response.status) })
-  if(accountId()!==session.userId)throw new APIError('UNAUTHORIZED',401)
+  if(scope.aborted || accountId()!==session.userId)throw new APIError('UNAUTHORIZED',401)
   if(payload === null || typeof payload !== 'object') throw new APIError('MALFORMED_RESPONSE',response.status)
   return decodeDomainIds(payload) as Response
   }).finally(() => window.clearTimeout(timer))

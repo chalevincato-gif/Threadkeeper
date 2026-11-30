@@ -38,7 +38,7 @@ The migration login owns the schema and the existing migrations grant runtime ac
 | OIDC_ISSUER | `https://<tenant-domain>/` |
 | OIDC_CLIENT_ID, OIDC_CLIENT_SECRET | Regular Web Application settings |
 
-Render provides `PORT`. The entrypoint sets `HTTP_PORT=8080` and `TRUSTED_PROXY_ADDRESS=127.0.0.1`. Session idle and absolute TTLs default to 1800 and 43200 seconds.
+Render provides `PORT`. The entrypoint sets `HTTP_PORT=8080` and `TRUSTED_PROXY_ADDRESS=127.0.0.1`. Set `SESSION_IDLE_SECONDS=28800` (8 hours) and `SESSION_ABSOLUTE_SECONDS=604800` (7 days), or remove both overrides to use these defaults. New sign-ins issue a cookie with the same maximum lifetime as the database session. Previously issued cookies keep their original expiration.
 
 ## Limits and launch checks
 

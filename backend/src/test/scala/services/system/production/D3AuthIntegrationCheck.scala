@@ -51,6 +51,11 @@ object D3AuthIntegrationCheck extends IOApp.Simple:
     session <- app.run(request(Method.GET,"/auth/session",Some(alice)))
     sessionJson <- session.as[Json]
     _ <- check(session.status==Status.Ok && sessionJson.hcursor.get[String]("csrfToken").contains(AuthSecurity.csrf(alice)),"real database session restoration and CSRF token")
+    checkedAt <- IO.realTimeInstant
+    aliceHash = AuthSecurity.sessionHash(alice)
+    later <- store.authenticate(aliceHash,checkedAt.plusSeconds(1))
+    earlier <- new PostgresAuthStore(config).authenticate(aliceHash,checkedAt)
+    _ <- check(later.nonEmpty && earlier==later,"PostgreSQL accepts out-of-order validations across store instances")
     taskBody=(title:String)=>Json.obj("title"->title.asJson,"description"->"".asJson,"area"->"work".asJson,"priority"->"high".asJson,"deadline"->Json.Null,"consequenceOfDelay"->"".asJson,"nextAction"->"Continue".asJson,"nextActionDate"->Json.Null,"estimatedMinutes"->30.asJson)
     aResponse <- app.run(request(Method.POST,"/api/createcommitmentapi",Some(alice)).withEntity(taskBody("D3 ALICE")))
     bResponse <- app.run(request(Method.POST,"/api/createcommitmentapi",Some(bob)).withEntity(taskBody("D3 BOB")))
@@ -73,7 +78,7 @@ object D3AuthIntegrationCheck extends IOApp.Simple:
     bobStill <- app.run(request(Method.GET,"/auth/session",Some(bob)))
     _ <- check(all.status==Status.NoContent && gone1.status==Status.Unauthorized && gone2.status==Status.Unauthorized && bobStill.status==Status.Ok,"all-device revocation affects only the authenticated account")
     expired <- AuthSecurity.secret
-    _ <- store.rotate(Identity(config.issuer,"d3-expired",Instant.now()),None,AuthSecurity.sessionHash(expired),Instant.now().minusSeconds(1801))
+    _ <- store.rotate(Identity(config.issuer,"d3-expired",Instant.now()),None,AuthSecurity.sessionHash(expired),Instant.now().minusSeconds(config.idleSeconds+1))
     expiredResponse <- app.run(request(Method.GET,"/auth/session",Some(expired)))
     _ <- check(expiredResponse.status==Status.Unauthorized,"PostgreSQL-backed idle expiry enforced")
   yield () } *> IO.println("PASS: D3 mocked OIDC and PostgreSQL integration checks complete")

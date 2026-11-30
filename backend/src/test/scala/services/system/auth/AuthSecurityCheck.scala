@@ -21,7 +21,8 @@ object AuthSecurityCheck extends IOApp.Simple:
   private val now = Instant.parse("2026-11-19T12:00:00Z")
   private val config = AuthConfig.validate(AuthConfig("https://identity.example/","mock-client","mock-secret","https://app.example"))
   private final case class Stored(identity: SessionIdentity, created: Instant, seen: Instant)
-  private final case class State(logins: Map[(String,String),(LoginAttempt,Instant)] = Map.empty, sessions: Map[String,Stored] = Map.empty)
+  private final case class State(logins: Map[(String,String),(LoginAttempt,Instant)] = Map.empty, sessions: Map[String,Stored] = Map.empty,
+                                 unavailable: Boolean = false)
   private final class MemoryStore(ref: Ref[IO,State]) extends AuthStore:
     def saveLogin(state: String, browser: String, attempt: LoginAttempt, time: Instant): IO[Unit] =
       ref.update(s => s.copy(logins=s.logins.updated((state,browser),(attempt,time.plusSeconds(600)))))
@@ -33,8 +34,9 @@ object AuthSecurityCheck extends IOApp.Simple:
     def authenticate(hash: String, time: Instant): IO[Option[SessionIdentity]] =
       ref.modify { s =>
         val found=s.sessions.get(hash).filter(v => AuthSecurity.alive(v.created,v.seen,time,config))
-        (s.copy(sessions=found.fold(s.sessions)(v => s.sessions.updated(hash,v.copy(seen=time)))),found.map(_.identity))
-      }
+        if s.unavailable then (s, Left(new java.sql.SQLTransientConnectionException()))
+        else (s.copy(sessions=found.fold(s.sessions)(v => s.sessions.updated(hash,v.copy(seen=time)))),Right(found.map(_.identity)))
+      }.flatMap(IO.fromEither)
     def revoke(hash: String): IO[Unit] = ref.update(s => s.copy(sessions=s.sessions-hash))
 
   private def check(ok: Boolean, name: String): IO[Unit] = IO.raiseUnless(ok)(new AssertionError(name)) *> IO.println("PASS: " + name)
@@ -104,6 +106,9 @@ object AuthSecurityCheck extends IOApp.Simple:
       raw = cookie(done,AuthSecurity.sessionCookie)
       _ <- check(AuthSecurity.validSecret(raw) && raw!=s,"opaque independent session ID")
       _ <- check(done.headers.headers.filter(_.name==CIString("Set-Cookie")).forall(h => h.value.contains("Secure; HttpOnly; SameSite=Lax") && !h.value.contains("Domain=")),"session cookie security attributes")
+      _ <- check(config.idleSeconds==28800 && config.absoluteSeconds==604800 && done.headers.headers.exists(h =>
+        h.name==CIString("Set-Cookie") && h.value.startsWith(AuthSecurity.sessionCookie+"=") &&
+          h.value.contains(s"Max-Age=${config.absoluteSeconds};")),"bounded session defaults and cookie match absolute database expiry")
       stored <- state.get
       _ <- check(stored.sessions.contains(AuthSecurity.sessionHash(raw)) && !stored.sessions.contains(raw),"only session hash stored")
       replay <- app(callback(s,browser,"good-code"))
@@ -146,6 +151,11 @@ object AuthSecurityCheck extends IOApp.Simple:
       gate <- service.authorizeApplication(request(Method.POST,"/api/probeapi",Some(raw),Some(config.origin),Some(AuthSecurity.csrf(raw))))
       dispatchedCount <- dispatched.get
       _ <- check(reject.status==Status.Unauthorized && gate.id.toString=="00000000-0000-0000-0000-000000000001" && dispatchedCount==0,"anonymous API rejection and trusted server identity precede dispatch/database")
+      _ <- state.update(_.copy(unavailable=true))
+      unavailable <- api(request(Method.POST,"/api/probeapi",Some(raw),Some(config.origin),Some(AuthSecurity.csrf(raw))))
+      _ <- state.update(_.copy(unavailable=false))
+      recovered <- app(request(Method.GET,"/auth/session",Some(raw)))
+      _ <- check(unavailable.status==Status.ServiceUnavailable && recovered.status==Status.Ok,"transient database error preserves session and returns 503")
       ended <- app(request(Method.POST,"/auth/logout",Some(raw),Some(config.origin),Some(AuthSecurity.csrf(raw))))
       after <- app(request(Method.GET,"/auth/session",Some(raw)))
       _ <- check(ended.status==Status.NoContent && after.status==Status.Unauthorized && cookie(ended,AuthSecurity.sessionCookie).isEmpty,"logout revokes and clears session")

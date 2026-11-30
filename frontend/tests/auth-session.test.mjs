@@ -12,6 +12,21 @@ test('restoration coalesces requests and uses same-origin no-store credentials',
 test('account change aborts old requests and scopes subsequent state',async()=>{
  const old=accountSignal();globalThis.fetch=async()=>Response.json(session(bob));await loadSession();assert.equal(old.aborted,true);assert.equal(accountId(),bob)
 })
+test('recent CSRF can be reused for API requests while explicit checks still validate',async()=>{
+ let calls=0
+ globalThis.fetch=async()=>{calls++;return calls===1?Response.json(session(alice)):new Response(null,{status:503})}
+ await loadSession()
+ assert.equal((await loadSession({reuseRecent:true})).userId,alice)
+ assert.equal(calls,1)
+ await assert.rejects(loadSession(),/Authentication unavailable/)
+ assert.equal(accountId(),alice)
+ await assert.rejects(loadSession({reuseRecent:true}))
+ assert.equal(calls,3)
+ invalidateSession()
+ globalThis.fetch=async()=>{calls++;return new Response(null,{status:401})}
+ assert.equal(await loadSession({reuseRecent:true}),null)
+ assert.equal(calls,4)
+})
 test('expired sessions remove account state',async()=>{globalThis.fetch=async()=>new Response('',{status:401});assert.equal(await loadSession(),null);assert.equal(accountId(),null)})
 test('logout sends CSRF and clears browser identity only after server revocation',async()=>{
  const paths=[];globalThis.fetch=async(path,options)=>{paths.push(path);if(path==='/auth/session')return Response.json(session(alice));assert.equal(options.method,'POST');assert.equal(options.headers['X-CSRF-Token'],'a'.repeat(43));return new Response(null,{status:204})}

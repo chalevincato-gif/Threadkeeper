@@ -55,6 +55,8 @@ object APIMessageRouter:
         BadRequest(ErrorResponse(error.getMessage, "VALIDATION_ERROR").asJson)
       case error: HttpError.Unauthorized =>
         IO.pure(Response[IO](Status.Unauthorized).withEntity(ErrorResponse(error.getMessage,"UNAUTHORIZED").asJson))
+      case error: HttpError.ServiceUnavailable =>
+        ServiceUnavailable(ErrorResponse(error.getMessage,"AUTH_UNAVAILABLE").asJson)
       case error: HttpError.Forbidden =>
         Forbidden(ErrorResponse(error.getMessage,if error.getMessage=="Sign in again before exporting" then "REAUTHENTICATION_REQUIRED" else "FORBIDDEN").asJson)
       case error: HttpError.Conflict =>

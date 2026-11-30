@@ -47,11 +47,12 @@ final class PostgresAuthStore(config: AuthConfig) extends AuthStore:
       yield SessionIdentity(user,identity.issuer,identity.subject,identity.authenticatedAt)
     }
   def authenticate(hash: String, now: Instant): IO[Option[SessionIdentity]] =
+    // Requests may acquire the session row out of timestamp order. Never move last_seen_at backwards.
     DatabaseSession.withTransactionConnection(c => one(c,
       """update tk_auth.sessions s set last_seen_at=greatest(s.last_seen_at,?) from tk_auth.users u
-         where s.session_hash=? and s.user_id=u.id and s.created_at>? and s.last_seen_at>? and s.last_seen_at<=?
+         where s.session_hash=? and s.user_id=u.id and s.created_at>? and s.last_seen_at>?
          returning u.id,u.issuer,u.subject,s.authenticated_at""",
-      List(time(now),hash,time(now.minusSeconds(config.absoluteSeconds)),time(now.minusSeconds(config.idleSeconds)),time(now)))
+      List(time(now),hash,time(now.minusSeconds(config.absoluteSeconds)),time(now.minusSeconds(config.idleSeconds))))
       (r => SessionIdentity(r.getObject(1).toString,r.getString(2),r.getString(3),r.getTimestamp(4).toInstant)))
   def revoke(hash: String): IO[Unit] =
     DatabaseSession.withTransactionConnection(c => update(c,"delete from tk_auth.sessions where session_hash=?",hash))

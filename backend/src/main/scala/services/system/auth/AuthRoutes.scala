@@ -98,7 +98,7 @@ final class AuthService(val config: AuthConfig, store: AuthStore, provider: Iden
     authenticated(req,true).handleErrorWith {
       case e: AuthFailure if e.status == 403 => IO.raiseError(services.system.HttpError.Forbidden("CSRF validation failed"))
       case _: AuthFailure => IO.raiseError(services.system.HttpError.Unauthorized("Authentication required"))
-      case _ => IO.raiseError(services.system.HttpError.Unauthorized("Authentication unavailable"))
+      case _ => IO.raiseError(services.system.HttpError.ServiceUnavailable("Authentication unavailable"))
     }.flatMap(user => IO(java.util.UUID.fromString(user.userId)).map(id => services.system.ownership.UserContext(id,user.authenticatedAt))).flatTap { user =>
       if !enforceLimits then IO.unit else
         val expensive=Set("getstudyintelligenceapi","getsemesterjourneyapi","simulaterescueapi","preparerescueplanapi","applyrescueplanapi")(req.uri.path.renderString.split('/').last.toLowerCase)
