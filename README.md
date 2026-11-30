@@ -13,6 +13,16 @@ After signing in, choose **Explore sample workspace** to try the full applicatio
 - **Focus and review** — start, pause, and resume focus sessions tied to commitments, then review activity in the weekly review.
 - **Interface preferences** — switch between English and Chinese and choose from the Sage Study, Cozy Dark, and Clear System themes.
 
+## Screenshots
+
+These views show the fictional university records in the Sample Workspace.
+
+| Preview | View |
+| --- | --- |
+| [![Threadkeeper dashboard](docs/screenshots/dashboard.png)](docs/screenshots/dashboard.png) | **Dashboard** — see the suggested next task, today’s plan, and upcoming deadlines. |
+| [![Threadkeeper weekly calendar](docs/screenshots/schedule.png)](docs/screenshots/schedule.png) | **Schedule** — see classes and other commitments on the weekly calendar. |
+| [![Threadkeeper commitment list](docs/screenshots/commitments.png)](docs/screenshots/commitments.png) | **Commitments** — scan tasks by due date, priority, estimate, and status. |
+
 ## Technology stack
 
 | Layer | Technologies |
