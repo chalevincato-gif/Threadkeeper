@@ -1,27 +1,67 @@
 # Threadkeeper 线记
 
-Threadkeeper connects commitments, dependencies, time-aware planning, follow-ups, focus sessions and personal organisation. The original React application includes English and Chinese interfaces and Cozy Dark, Sage Study and Clear System themes.
+Threadkeeper is an independent productivity and planning app for work and study. It brings commitments, deadlines, dependencies, and focus sessions into one workspace so you can see what to work on next and what is waiting on someone else.
 
-**v0.1.0-beta is an unreleased beta candidate.** Source publication requires the ownership and third-party rights clearances in [publication preparation](docs/PUBLICATION.md). Browser and Linux deployment checks remain open; this is not a production-readiness claim.
+[Live demo](https://threadkeeper-iqf5.onrender.com/) · [User guide](docs/USER_GUIDE.md) · [Deployment guide](docs/RENDER-FREE.md)
 
-## Development
+## Features
 
-Use JDK 21, sbt 1.10.11, Node.js 24/npm and PostgreSQL 18. Follow [installation](docs/INSTALLATION.md) using a new isolated database and a restricted runtime role. Serve the original application and its authentication/API routes on the same HTTPS origin.
+- **Commitments and follow-ups** — capture commitments, link dependencies, and track items you are waiting on.
+- **Planning views** — use Today, Schedule, and Timeline to see upcoming work, and Semester to organize courses and academic milestones.
+- **Focus and review** — start, pause, and resume focus sessions tied to commitments, then review activity in the weekly review.
+- **Interface preferences** — switch between English and Chinese and choose from the Sage Study, Cozy Dark, and Clear System themes.
 
-- [Installation](docs/INSTALLATION.md)
-- [Architecture](docs/ARCHITECTURE_OVERVIEW.md)
-- [API and authentication](docs/API_OVERVIEW.md)
-- [User guide](docs/USER_GUIDE.md)
-- [Deployment and remaining verification](docs/DEPLOYMENT.md)
-- [Privacy](docs/PRIVACY.md) and [security](SECURITY.md)
-- [Changelog](CHANGELOG.md) and [beta release notes](docs/RELEASE_NOTES_v0.1.0-beta.md)
+## Technology stack
 
-## Checks
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, React Router, Tailwind CSS |
+| Backend | Scala 3, Cats Effect, http4s, Circe, sbt |
+| Data | PostgreSQL, JDBC, HikariCP |
+| Authentication and deployment | Auth0 (OpenID Connect), Caddy, Docker, Render, Supabase |
 
-Frontend: `npm ci`, `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` from frontend/. Backend: `sbt -J-Xss8m compile 'Test / compile'`; execute IOApp checks explicitly as listed in .github/workflows/ci.yml. Database checks require their own disposable cluster and never target an existing user database.
+## Architecture
 
-Only frontend/dist and the Scala runtime belong to the application release. The separate static demonstration is retained locally, excluded from the publication manifest and not built by product CI.
+```mermaid
+flowchart LR
+    Browser["Browser"] -->|HTTPS| Render["Render HTTPS ingress"]
+    subgraph Container["Render Docker service"]
+        Caddy["Caddy"]
+        SPA["React static assets"]
+        API["Scala / http4s API"]
+        Caddy -->|Static files| SPA
+        Caddy -->|"/auth/* and /api/*"| API
+    end
+    Render --> Caddy
+    Browser -->|Hosted sign-in| Auth0["Auth0"]
+    API -->|OIDC code exchange| Auth0
+    API -->|"JDBC over verified TLS"| DB["Supabase PostgreSQL"]
+```
 
-## Licensing
+Caddy serves the Vite build and proxies authentication and API requests to the Scala process on loopback. Docker builds the frontend and stages the JVM runtime. Render terminates public HTTPS, and Supabase stores application data and sessions outside the container. [Architecture overview](docs/ARCHITECTURE_OVERVIEW.md) · [Render deployment](docs/RENDER-FREE.md)
 
-No project license has been granted yet. See [rights review](docs/LICENSING_REVIEW.md) and [third-party notice status](THIRD_PARTY_NOTICES.md). Do not interpret repository preparation as permission to redistribute third-party artwork or contributed code.
+### Authentication and data isolation
+
+Auth0 handles sign-in through OIDC authorization code flow with PKCE. The backend issues an opaque session cookie with Secure, HttpOnly, and SameSite=Lax attributes, stores its hash in PostgreSQL, and checks the request origin and a session-bound CSRF token on application API calls.
+
+The backend derives the account ID from the validated session and sets it in each application database transaction. PostgreSQL row-level security uses that context to scope protected records to their owner. The runtime database role is separate from the migration owner. [Authentication](docs/AUTHENTICATION.md) · [Data ownership](docs/OWNERSHIP.md) · [Security](SECURITY.md)
+
+## Local development
+
+Use JDK 21, sbt 1.10.11, Node.js 24 with npm, and PostgreSQL 18.
+
+1. Create a fresh PostgreSQL database named `threadkeeper_public_dev` with separate migration-owner and restricted runtime roles. Use the [auth environment example](backend/.env.auth.example), [runtime environment example](deploy/backend.env.example), and [installation guide](docs/INSTALLATION.md) to set private environment variables in your shell. sbt does not load dotenv files automatically.
+2. Set `APP_ENV=development` and configure a trusted local HTTPS origin, for example `https://threadkeeper.test` mapped to loopback. Register that origin with `/auth/callback` appended as an allowed Auth0 callback URL.
+3. Initialize the empty development database using the migration owner. Run the auth, application, and hardening migrations in that order. Set `AUTH_SCHEMA_ACTION=initialize-new-public` for the auth migration, and `APPLICATION_SCHEMA_ACTION=upgrade` and `APP_RUNTIME_ROLE` for the application and hardening steps. Use the commands and role grants in the [installation guide](docs/INSTALLATION.md).
+4. Switch to the restricted runtime credentials. From `backend/`, run `sbt run`. From `frontend/`, run `npm ci` and then `npm run dev -- --host 127.0.0.1 --port 5173`.
+5. Configure the reverse proxy to route `/auth/*` and `/api/*` to the backend and other requests to Vite, then open the local HTTPS origin. Use the proxy headers in [deploy/Caddyfile](deploy/Caddyfile) as a reference and set the same proxy shared secret on both sides.
+
+## Known limitations
+
+- The public demo runs on Render Free. The service can sleep after inactivity, so the first request after a pause can take longer while the container starts.
+- The live workspace requires Auth0 sign-in. Local development also requires an OIDC client, a dedicated database, and a trusted HTTPS origin.
+- Startup verifies the deployed database schema. Schema upgrades are explicit deployment steps. [Deployment guide](docs/DEPLOYMENT.md)
+
+## Licensing and attribution
+
+No project license has been granted. Third-party components retain their own terms. See [publication notes](docs/PUBLICATION.md), [licensing review](docs/LICENSING_REVIEW.md), and [third-party notices](THIRD_PARTY_NOTICES.md).
