@@ -1,6 +1,6 @@
 import {useState,useRef} from 'react'
 import {useI18n} from '@/system/i18n/useI18n'
-import {getWorkspace} from '@/system/api/workspace'
+import {getWorkspaceMode} from '@/system/api/workspace'
 import {Button} from '@/components/ui/Button'
 import {useMemories} from '../hooks/useMemories'
 import {useBlobURL} from '../hooks/useBlobURL'
@@ -11,7 +11,7 @@ import tea from '../assets/botanical-v3-640.webp'
 
 function Photo({blob,caption}:{blob:Blob;caption:string}){const url=useBlobURL(blob);return url?<img src={url} alt={caption} className="aspect-[4/3] w-full rounded-sm object-cover"/>:<div className="aspect-[4/3] animate-pulse bg-muted"/>}
 export function MemoryWall(){
- const {language}=useI18n(),zh=language==='zh',wall=useMemories(),demo=getWorkspace()==='demo'
+ const {language}=useI18n(),zh=language==='zh',wall=useMemories(),demo=getWorkspaceMode()==='demo'
  const [kind,setKind]=useState<'photo'|'note'>('note'),[editing,setEditing]=useState<Memory|null>(null),[form,setForm]=useState(false),[caption,setCaption]=useState(''),[body,setBody]=useState(''),[file,setFile]=useState<File>(),[issue,setIssue]=useState('')
  const validating=useRef(false),[checking,setChecking]=useState(false)
  const preview=useBlobURL(file&&validatePhoto(file.type,file.size)?file:undefined)

@@ -9,7 +9,7 @@ import org.typelevel.log4cats.slf4j.Slf4jLogger
 import services.system.{DatabaseSession, HttpError}
 import services.system.objects.ErrorResponse
 import services.system.auth.AuthService
-import services.system.ownership.{UserContext,OwnedExport}
+import services.system.ownership.{UserContext,OwnedExport,SampleWorkspace}
 import org.http4s.Header
 import org.typelevel.ci.CIString
 
@@ -21,21 +21,28 @@ object APIMessageRouter:
     val apiMessagesByName = apiMessages.map(apiMessage => normalize(apiMessage.apiName) -> apiMessage).toMap
 
     HttpRoutes.of[IO] {
-      case req @ POST -> Root / "api" / apiName =>
+      case req @ POST -> Root / namespace / apiName if namespace == "api" || namespace == "demo-api" =>
         handleErrors(apiName) {
+          val sample = namespace == "demo-api"
+          val openSample = sample && normalize(apiName) == "opensampleworkspaceapi"
           for
             user <- auth.fold[IO[UserContext]](IO.raiseError(HttpError.Unauthorized("Authentication required")))(_.authorizeApplication(req))
-            apiMessage <- IO.fromOption(apiMessagesByName.get(normalize(apiName)))(
-              HttpError.NotFound(s"Unsupported API: $apiName")
-            )
-            payload <- req.as[io.circe.Json]
-            isExport = normalize(apiName)=="exportpersonaldataapi"
-            _ <- if isExport then OwnedExport.authorize(user) else IO.unit
-            authorized = user.copy(exportAllowed=isExport)
-            response <- DatabaseSession.withUserConnection(authorized,readOnly=isExport,serializable=normalize(apiName)=="applyrescueplanapi")(connection =>
-              apiMessage.execute(payload, connection,authorized).flatMap(json=>
-                services.system.production.ResponseBudget.validate(json,isExport).as(json))
-            )
+            response <- if openSample then
+              // READ COMMITTED lets a concurrent opener observe the winning insert.
+              DatabaseSession.withTransactionConnection(SampleWorkspace.open(_,user,apiMessagesByName)).as(io.circe.Json.obj("ok" -> io.circe.Json.True))
+            else
+              for
+                apiMessage <- IO.fromOption(apiMessagesByName.get(normalize(apiName)))(HttpError.NotFound(s"Unsupported API: $apiName"))
+                payload <- req.as[io.circe.Json]
+                isExport = normalize(apiName)=="exportpersonaldataapi"
+                _ <- if isExport then OwnedExport.authorize(user) else IO.unit
+                authorized = user.copy(exportAllowed=isExport)
+                result <- DatabaseSession.withUserConnection(authorized,readOnly=isExport,serializable=normalize(apiName)=="applyrescueplanapi") { connection =>
+                  val scope = if sample then SampleWorkspace.enter(connection, authorized) else IO.pure(authorized)
+                  scope.flatMap(apiMessage.execute(payload, connection, _)).flatMap(json =>
+                    services.system.production.ResponseBudget.validate(json,isExport).as(json))
+                }
+              yield result
             httpResponse <- Ok(response)
           yield httpResponse.putHeaders(Header.Raw(CIString("Cache-Control"),"no-store"))
         }

@@ -2,6 +2,7 @@ import { decodeDomainIds } from './decodeDomainIds'
 import { loadLanguage } from '@/system/i18n/Language'
 import {loadSession,invalidateSession} from './authSession'
 import {accountId,accountSignal} from './accountScope'
+import {getWorkspaceMode,workspacePath} from './workspace'
 
 interface ErrorResponse {
   message?: string
@@ -26,15 +27,23 @@ export class APIError extends Error {
   }
 }
 
-export async function apiRequest<Response>(path: string, body: unknown): Promise<Response> {
+export function openSampleWorkspace(): Promise<{ok: boolean}> {
+  return request('/api/opensampleworkspaceapi', {}, 'demo', 35000)
+}
+
+export function apiRequest<Response>(path: string, body: unknown): Promise<Response> {
+  return request(path, body, getWorkspaceMode(), 20000)
+}
+
+async function request<Response>(path: string, body: unknown, workspace: 'personal' | 'demo', timeout: number): Promise<Response> {
   if(!/^\/api\/[a-z0-9]+$/i.test(path))throw new APIError('FORBIDDEN',403)
   const expected=accountId()
   const session=await loadSession({reuseRecent:true})
   if(!session || expected!==null&&expected!==session.userId)throw new APIError('UNAUTHORIZED',401)
   const controller = new AbortController()
   const scope = accountSignal()
-  const timer = window.setTimeout(() => controller.abort(),20000)
-  return fetch(path, {
+  const timer = window.setTimeout(() => controller.abort(),timeout)
+  return fetch(workspacePath(path, workspace), {
     method: 'POST',
     credentials: 'same-origin',
     redirect: 'error',

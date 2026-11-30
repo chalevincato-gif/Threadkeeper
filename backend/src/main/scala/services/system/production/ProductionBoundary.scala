@@ -30,7 +30,7 @@ final class ProductionBoundary(config: ProductionConfig,slots: Semaphore[IO],met
       else if path=="/metrics" then metrics.render.map(s=>Response[IO](Status.Ok).withEntity(s))
       else app(req)
     else if !trusted(req,peer) then IO.pure(error(Status.Forbidden,"TRUSTED_HTTPS_PROXY_REQUIRED"))
-    else if !originAllowed(req) || req.method.name=="OPTIONS" || AuthSecurity.header(req,"Sec-Fetch-Site").contains("cross-site") && path.startsWith("/api/") then
+    else if !originAllowed(req) || req.method.name=="OPTIONS" || AuthSecurity.header(req,"Sec-Fetch-Site").contains("cross-site") && (path.startsWith("/api/") || path.startsWith("/demo-api/")) then
       IO.pure(error(Status.Forbidden,"ORIGIN_REJECTED"))
     else if req.contentLength.exists(_>262144) || AuthSecurity.header(req,"Content-Encoding").exists(_!="identity") then IO.pure(error(Status.PayloadTooLarge,"BODY_TOO_LARGE"))
     else

@@ -27,11 +27,11 @@
 		Content-Security-Policy "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
 		-Server
 	}
-	@internal path /health /ready /metrics /demo-api/* /demo.html
+	@internal path /health /ready /metrics /demo.html
 	handle @internal {
 		respond 404
 	}
-	@backend path /api/* /auth/*
+	@backend path /api/* /auth/* /demo-api/*
 	handle @backend {
 		request_body {
 			max_size 262144

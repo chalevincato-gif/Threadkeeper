@@ -4,6 +4,8 @@ Threadkeeper is an independent productivity and planning app for work and study.
 
 [Live demo](https://threadkeeper-iqf5.onrender.com/) · [User guide](docs/USER_GUIDE.md) · [Deployment guide](docs/RENDER-FREE.md)
 
+After signing in, choose **Explore sample workspace** to try the full application with fictional university records. Switch back to Personal to see your own workspace.
+
 ## Features
 
 - **Commitments and follow-ups** — capture commitments, link dependencies, and track items you are waiting on.
@@ -54,7 +56,7 @@ Use JDK 21, sbt 1.10.11, Node.js 24 with npm, and PostgreSQL 18.
 2. Set `APP_ENV=development` and configure a trusted local HTTPS origin, for example `https://threadkeeper.test` mapped to loopback. Register that origin with `/auth/callback` appended as an allowed Auth0 callback URL.
 3. Initialize the empty development database using the migration owner. Run the auth, application, and hardening migrations in that order. Set `AUTH_SCHEMA_ACTION=initialize-new-public` for the auth migration, and `APPLICATION_SCHEMA_ACTION=upgrade` and `APP_RUNTIME_ROLE` for the application and hardening steps. Use the commands and role grants in the [installation guide](docs/INSTALLATION.md).
 4. Switch to the restricted runtime credentials. From `backend/`, run `sbt run`. From `frontend/`, run `npm ci` and then `npm run dev -- --host 127.0.0.1 --port 5173`.
-5. Configure the reverse proxy to route `/auth/*` and `/api/*` to the backend and other requests to Vite, then open the local HTTPS origin. Use the proxy headers in [deploy/Caddyfile](deploy/Caddyfile) as a reference and set the same proxy shared secret on both sides.
+5. Configure the reverse proxy to route `/auth/*`, `/api/*`, and `/demo-api/*` to the backend and other requests to Vite, then open the local HTTPS origin. Use the proxy headers in [deploy/Caddyfile](deploy/Caddyfile) as a reference and set the same proxy shared secret on both sides.
 
 ## Known limitations
 

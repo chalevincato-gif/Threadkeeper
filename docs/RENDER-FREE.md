@@ -42,6 +42,8 @@ Render provides `PORT`. The entrypoint sets `HTTP_PORT=8080` and `TRUSTED_PROXY_
 
 ## Limits and launch checks
 
+After signing in, select **Explore sample workspace** to load the fictional university records. The first open seeds data in one transaction under a separate owner scope linked to the signed-in account. Subsequent opens preserve edits. Caddy sends `/demo-api/*` to the same authenticated Scala service as `/api/*`. This uses the existing PostgreSQL schema and runtime grants, with no separate database, account credentials, or migration.
+
 Keep each workspace on its free plan and omit a Render payment method. Render sleeps after 15 idle minutes, has a cold start, uses ephemeral disk, and applies shared monthly instance-hour, build, and bandwidth quotas. Supabase Free has a 500 MB database and may pause after a week of inactivity. Auth0 Free applies monthly active-user and authentication rate limits. Review the current limits in [Render](https://render.com/docs/free), [Supabase](https://supabase.com/pricing), and [Auth0](https://auth0.com/pricing).
 
 A 224 MiB Java heap, Serial GC, two JVM-visible CPUs, a three-connection pool, and a soft 48 MiB Caddy Go memory target make 512 MB plausible for light traffic. Measure combined container memory at startup and under representative concurrent requests. JVM native memory and Caddy memory outside the Go target also count. The Docker daemon was unavailable during preparation. The build and memory envelope remain unverified. The reused Caddy configuration passes its immediate peer address for IP limits. Render ingress may share these limits across visitors, so verify behavior from two client networks before opening the beta.

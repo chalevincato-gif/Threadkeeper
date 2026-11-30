@@ -8,6 +8,7 @@ import { Brand } from '@/components/ui/Brand'
 import { themes } from '@/system/preferences/Theme'
 import type { Theme } from '@/system/preferences/Theme'
 import {AuthStatus} from './components/AuthStatus'
+import {WorkspaceSwitcher} from './components/WorkspaceSwitcher'
 
 const primary: {to:string;label:MessageKey;icon:IconName}[]=[
   {to:'/',label:'nav.dashboard',icon:'home'}, {to:'/today',label:'nav.today',icon:'sun'},
@@ -38,6 +39,7 @@ export default function AppLayout() {
     </aside>
     <div className="min-w-0 flex-1 pb-20 md:pb-0">
       <AuthStatus/>
+      <WorkspaceSwitcher/>
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-surface px-4 py-3 md:hidden"><Link to="/" aria-label="Threadkeeper 线记"><Brand compact/></Link><div className="flex items-center gap-1"><Link to="/inbox" aria-label={zh?'快速添加':'Quick Add'} className="rounded-lg bg-clay px-3 py-2 text-sm font-semibold text-on-accent">+</Link>{more}</div></header>
       <main id="main-content" tabIndex={-1} className="mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-7 lg:px-10 lg:py-9"><Outlet/></main>
     </div>

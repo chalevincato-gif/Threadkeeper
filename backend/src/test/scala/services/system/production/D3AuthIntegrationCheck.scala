@@ -1,5 +1,6 @@
 package services.system.production
 import cats.effect.{IO,IOApp,Ref}
+import cats.syntax.all.*
 import io.circe.Json
 import io.circe.syntax.*
 import org.http4s.{Request,Method,Uri,Header,Response,Status}
@@ -46,8 +47,10 @@ object D3AuthIntegrationCheck extends IOApp.Simple:
       response <- app.run(Request[IO](Method.GET,Uri.unsafeFromString("/auth/callback?"+OidcProvider.form("state"->url.query.params("state"),"code"->subject))).putHeaders(Header.Raw(CIString("Cookie"),AuthSecurity.loginCookie+"="+rawCookie(started,AuthSecurity.loginCookie))))
       _ <- check(response.status==Status.SeeOther,"mock OIDC callback stores PostgreSQL session for "+subject)
     yield rawCookie(response,AuthSecurity.sessionCookie)
-    alice <- login("d3-alice")
-    bob <- login("d3-bob")
+    aliceSubject <- IO(java.util.UUID.randomUUID().toString)
+    bobSubject <- IO(java.util.UUID.randomUUID().toString)
+    alice <- login(aliceSubject)
+    bob <- login(bobSubject)
     session <- app.run(request(Method.GET,"/auth/session",Some(alice)))
     sessionJson <- session.as[Json]
     _ <- check(session.status==Status.Ok && sessionJson.hcursor.get[String]("csrfToken").contains(AuthSecurity.csrf(alice)),"real database session restoration and CSRF token")
@@ -62,6 +65,29 @@ object D3AuthIntegrationCheck extends IOApp.Simple:
     a <- aResponse.as[Json]
     b <- bResponse.as[Json]
     _ <- check(aResponse.status==Status.Ok && bResponse.status==Status.Ok,"authenticated CSRF-protected API writes for two independent users")
+    sampleOpen = "/demo-api/opensampleworkspaceapi"
+    sampleList = "/demo-api/listcommitmentsapi"
+    listBody = Json.obj("keyword" -> "".asJson)
+    anonymousSample <- app.run(request(Method.POST,sampleOpen).withEntity(Json.obj()))
+    invalidSample <- app.run(request(Method.POST,sampleOpen,Some(alice)).removeHeader(CIString("X-CSRF-Token")).withEntity(Json.obj()))
+    unopened <- app.run(request(Method.POST,sampleList,Some(alice)).withEntity(listBody))
+    _ <- check(anonymousSample.status==Status.Forbidden || anonymousSample.status==Status.Unauthorized,"sample requires authentication")
+    _ <- check(invalidSample.status==Status.Forbidden && unopened.status==Status.NotFound,"sample requires CSRF and explicit provisioning")
+    opens <- List.fill(2)(app.run(request(Method.POST,sampleOpen,Some(alice)).withEntity(Json.obj()))).parSequence
+    _ <- check(opens.forall(_.status==Status.Ok),"concurrent Sample opens succeed without duplicate fixtures")
+    sample <- app.run(request(Method.POST,sampleList,Some(alice)).withEntity(listBody))
+    sampleBody <- sample.as[Json]
+    sampleTasks = sampleBody.hcursor.downField("commitments").focus.flatMap(_.asArray).getOrElse(Vector.empty)
+    bobSample <- app.run(request(Method.POST,sampleOpen,Some(bob)).withEntity(Json.obj()))
+    sampleId = sampleTasks.head.hcursor.downField("commitment").downField("id").focus.get
+    sampleProbe = (path:String,token:String,id:Json) => app.run(request(Method.POST,path,Some(token)).withEntity(Json.obj("id"->id)))
+    aliceSampleOwn <- sampleProbe("/demo-api/getcommitmentdetailapi",alice,sampleId)
+    aliceSamplePersonal <- sampleProbe("/demo-api/getcommitmentdetailapi",alice,a.hcursor.downField("id").focus.get)
+    alicePersonalSample <- sampleProbe("/api/getcommitmentdetailapi",alice,sampleId)
+    bobCrossSample <- sampleProbe("/demo-api/getcommitmentdetailapi",bob,sampleId)
+    _ <- check(sample.status==Status.Ok && sampleTasks.size==17 && bobSample.status==Status.Ok && aliceSampleOwn.status==Status.Ok &&
+      List(aliceSamplePersonal,alicePersonalSample,bobCrossSample).forall(_.status==Status.NotFound),
+      "original fixtures are interactive and isolated from Personal and other accounts")
     deniedA <- app.run(request(Method.POST,"/api/getcommitmentdetailapi",Some(alice)).withEntity(Json.obj("id"->b.hcursor.downField("id").focus.get)))
     deniedB <- app.run(request(Method.POST,"/api/getcommitmentdetailapi",Some(bob)).withEntity(Json.obj("id"->a.hcursor.downField("id").focus.get)))
     _ <- check(deniedA.status==Status.NotFound && deniedB.status==Status.NotFound,"HTTP session users cannot access each other's tasks")
@@ -70,8 +96,8 @@ object D3AuthIntegrationCheck extends IOApp.Simple:
     logout <- app.run(request(Method.POST,"/auth/logout",Some(alice)))
     after <- app.run(request(Method.GET,"/auth/session",Some(alice)))
     _ <- check(logout.status==Status.NoContent && after.status==Status.Unauthorized,"logout revokes the actual PostgreSQL session")
-    first <- login("d3-alice")
-    second <- login("d3-alice")
+    first <- login(aliceSubject)
+    second <- login(aliceSubject)
     all <- app.run(request(Method.POST,"/auth/revoke-all",Some(second)))
     gone1 <- app.run(request(Method.GET,"/auth/session",Some(first)))
     gone2 <- app.run(request(Method.GET,"/auth/session",Some(second)))

@@ -39,5 +39,5 @@ test('a late session response cannot restore identity after logout/invalidation'
 test('malformed session responses never select an account',async()=>{globalThis.fetch=async()=>Response.json({...session(alice),csrfToken:'invalid'});await assert.rejects(loadSession());assert.equal(accountId(),null)})
 test('state cleanup affects only the signed-out account namespace',()=>{
  const removed=[],databases=[];globalThis.sessionStorage={removeItem:key=>removed.push(key)};globalThis.indexedDB={deleteDatabase:name=>databases.push(name)}
- setAccount(alice);setAccount(bob);assert.deepEqual(removed,['threadkeeper.rescue.pending.'+alice]);assert.deepEqual(databases,['threadkeeper-cozy-'+alice]);setAccount(null)
+ setAccount(alice);setAccount(bob);assert.deepEqual(removed,['threadkeeper.rescue.pending.'+alice,'threadkeeper.rescue.pending.sample-'+alice]);assert.deepEqual(databases,['threadkeeper-cozy-'+alice,'threadkeeper-cozy-sample-'+alice]);setAccount(null)
 })
